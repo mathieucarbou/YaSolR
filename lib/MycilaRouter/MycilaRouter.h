@@ -675,7 +675,10 @@ namespace Mycila {
         return readRoutedMetrics(metrics) || computeRoutedMetrics(metrics, gridVoltage);
       }
 
-      // get router measurements based on the connected JSY (for an aggregated view of all outputs) or PZEM per output
+      // Get the aggregated metrics of the outputs, based on their measurements (JSY, PZEM).
+      // Returns false if the routed power of at least one output cannot be measured: in this case there is no
+      // valid aggregated measurement (we do not mix measurements with computed metrics) and the caller is
+      // expected to fall back to computeRoutedMetrics().
       bool readRoutedMetrics(metric::Metrics& metrics) const {
         metrics.reset(0.0f);
         // check if outputs are sharing the same measurement clamp.
@@ -686,23 +689,41 @@ namespace Mycila {
         const bool routing = std::any_of(_outputs.begin(), _outputs.end(), [](const auto& output) {
           return output->getState() == Output::State::ROUTING;
         });
+        // true when the clamp of a non-shared output may carry the routed power of the shared output as well
+        const bool crossMeasured = shared && routing;
+        bool measured = false;
         for (size_t i = 0; i < _outputs.size(); i++) {
-          // if this output measurement source is shared (same clamp, 2 wires) then ignore
+          // a shared output has no measurement clamp of its own: its power is measured by the clamp of
+          // the other output, so we skip it to not count its power twice.
           if (_outputs[i]->isUsing(metric::Source::SHARED))
             continue;
           metric::Metrics outputMetrics;
-          if (shared && routing ? _outputs[i]->readMetrics(outputMetrics) : _outputs[i]->readRoutedMetrics(outputMetrics)) {
-            // Note: energy is not accurate in the case of a virtual bypass through dimmer
-            metrics.energy += outputMetrics.energy;
-            metrics.apparentPower += outputMetrics.apparentPower;
-            metrics.current += outputMetrics.current;
-            metrics.power += outputMetrics.power;
-            metrics.frequency = outputMetrics.frequency; // should be the same for all outputs
-          } else {
-            // The other output does not have a measurement device setup.
-            // We won't have a valid aggregated output since it will be ignored.
-            // Note :we do not mix measurements with calculated metrics
+          if (!_readOutputMetrics(*_outputs[i], crossMeasured, outputMetrics)) {
+            // we cannot measure this output
+            if (crossMeasured || _outputs[i]->getState() == Output::State::ROUTING) {
+              // Some routed power cannot be measured: either the power of this output (it is routing),
+              // or the power of the shared output (routed through the clamp of this output).
+              // The aggregated metrics are thus invalid.
+              metrics.reset(0.0f);
+              return false;
+            }
+            // this output is not routing and no shared power is routed through its clamp:
+            // its routed power is exactly 0 W, which is known without measuring it,
+            // so skipping it keeps the aggregated metrics valid
+            continue;
           }
+          measured = true;
+          // Note: energy is not accurate in the case of a virtual bypass through dimmer
+          metrics.energy += outputMetrics.energy;
+          metrics.apparentPower += outputMetrics.apparentPower;
+          metrics.current += outputMetrics.current;
+          metrics.power += outputMetrics.power;
+          metrics.frequency = outputMetrics.frequency; // should be the same for all outputs
+        }
+        if (!measured) {
+          // no measurement at all: let the caller fall back to the computed metrics
+          metrics.reset(0.0f);
+          return false;
         }
         metrics.powerFactor = metrics.apparentPower > 0 ? metrics.power / metrics.apparentPower : 0;
         metrics.resistance = metrics.current > 0 ? metrics.power / (metrics.current * metrics.current) : 0;
@@ -749,6 +770,19 @@ namespace Mycila {
 
     private:
       std::vector<Output*> _outputs;
+
+      // Read the routed metrics of an output, i.e. the power it is currently routing.
+      //
+      // crossMeasured: true when the clamp of this output may measure the routed power of another output
+      // (a shared output wired through the same clamp) in addition to its own routed power.
+      // In that case we cannot use the raw measurement to isolate its own routed power, so the raw
+      // measurement is used as-is: it is the sum of the powers of both outputs, which is what the
+      // aggregated router metrics expect.
+      // When false, the routed measurement is used: it zeroes the power of the outputs that are not
+      // routing (e.g. bypassed outputs) so that bypass power is not counted as routed power.
+      bool _readOutputMetrics(const Output& output, bool crossMeasured, metric::Metrics& metrics) const {
+        return crossMeasured ? output.readMetrics(metrics) : output.readRoutedMetrics(metrics);
+      }
 
       // calibration
       // 0: idle
