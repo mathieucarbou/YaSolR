@@ -175,6 +175,25 @@ void Mycila::Router::Output::applyAutoBypass() {
     return;
   }
 
+  const int inRange = Mycila::Time::timeInRange(timeInfo, config.autoStartTime.c_str(), config.autoStopTime.c_str());
+  if (inRange == -1) {
+    if (_autoBypassEnabled) {
+      ESP_LOGW(TAG, "Time range %s to %s is invalid: stopping %s Auto Bypass", config.autoStartTime.c_str(), config.autoStopTime.c_str(), _name);
+      _autoBypassEnabled = false;
+      _switchBypass(_manualBypassEnabled);
+    }
+    return;
+  }
+
+  if (!inRange) {
+    if (_autoBypassEnabled) {
+      ESP_LOGI(TAG, "Time reached %s: stopping %s Auto Bypass", config.autoStopTime.c_str(), _name);
+      _autoBypassEnabled = false;
+      _switchBypass(_manualBypassEnabled);
+    }
+    return;
+  }
+
   // temperature checks
 
   if (!_temperature.neverUpdated()) {
@@ -202,25 +221,6 @@ void Mycila::Router::Output::applyAutoBypass() {
       // temperature OK, no need to start
       return;
     }
-  }
-
-  const int inRange = Mycila::Time::timeInRange(timeInfo, config.autoStartTime.c_str(), config.autoStopTime.c_str());
-  if (inRange == -1) {
-    if (_autoBypassEnabled) {
-      ESP_LOGW(TAG, "Time range %s to %s is invalid: stopping %s Auto Bypass", config.autoStartTime.c_str(), config.autoStopTime.c_str(), _name);
-      _autoBypassEnabled = false;
-      _switchBypass(_manualBypassEnabled);
-    }
-    return;
-  }
-
-  if (!inRange) {
-    if (_autoBypassEnabled) {
-      ESP_LOGI(TAG, "Time reached %s: stopping %s Auto Bypass", config.autoStopTime.c_str(), _name);
-      _autoBypassEnabled = false;
-      _switchBypass(_manualBypassEnabled);
-    }
-    return;
   }
 
   // time and temp OK, let's start
