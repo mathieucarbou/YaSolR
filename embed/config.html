@@ -1,72 +1,372 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-  <title>YaSolR Configuration</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>YaSolR · Configuration</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17263b;
+      --muted: #627186;
+      --line: #dce4ed;
+      --paper: #f3f6fa;
+      --card: #ffffff;
+      --navy: #10243b;
+      --accent: #e6a323;
+      --accent-dark: #9a6410;
+      --success: #18764d;
+      --danger: #b63838;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(1440px, 100% - 40px); margin: 0 auto; padding: 32px 0 64px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-height: 184px;
+      padding: 32px 40px;
+      color: white;
+      background: linear-gradient(118deg, #10243b 0%, #163b55 68%, #22516a 100%);
+      border-radius: 24px;
+      box-shadow: 0 14px 35px rgba(20, 42, 65, .14);
+    }
+    .hero::after {
+      position: absolute;
+      right: -62px;
+      bottom: -180px;
+      width: 390px;
+      height: 390px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 34px rgba(255,255,255,.035), 0 0 0 68px rgba(255,255,255,.025);
+      content: "";
+      pointer-events: none;
+    }
+    .hero-logo {
+      z-index: 1;
+      display: grid;
+      flex: 0 0 76px;
+      width: 76px;
+      height: 76px;
+      place-items: center;
+      overflow: hidden;
+      background: rgba(255,255,255,.96);
+      border-radius: 20px;
+    }
+    .hero-logo img { width: 62px; height: 62px; object-fit: contain; }
+    .hero-copy { z-index: 1; }
+    .eyebrow { margin: 0 0 9px; color: #f3bd50; font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; letter-spacing: -.045em; }
+    .hero-copy p:last-child { max-width: 620px; margin: 12px 0 0; color: #d7e3ed; line-height: 1.55; }
+    .local-tag {
+      z-index: 1;
+      align-self: flex-start;
+      margin: 4px 0 0 auto;
+      padding: 8px 12px;
+      color: #f6d990;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .action-card {
+      display: flex;
+      min-height: 152px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 17px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 5px 16px rgba(23, 38, 59, .035);
+    }
+    .action-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 12px;
+      place-items: center;
+      color: var(--accent-dark);
+      background: #fff3d6;
+      border-radius: 11px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .action-card h2 { margin: 0; font-size: .94rem; }
+    .action-card p { flex: 1; margin: 5px 0 13px; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .action-button, .backup-link {
+      display: inline-flex;
+      min-height: 37px;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      color: var(--ink);
+      background: #f4f7fa;
+      border: 1px solid #d5dee8;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .action-button:hover, .backup-link:hover { background: #eaf0f6; border-color: #bccbd9; }
+    .action-button:active, .backup-link:active { transform: translateY(1px); }
+    .action-button.primary { color: #17263b; background: #f5bd4a; border-color: #f5bd4a; }
+    .action-button.primary:hover { background: #edac27; border-color: #edac27; }
+    .action-button.danger { color: #a42d2d; background: #fff5f4; border-color: #f1d0cc; }
+    .action-button.danger:hover { background: #fee9e6; border-color: #e9b9b3; }
+    .action-card form { width: 100%; }
+    .file-picker {
+      width: 100%;
+      min-width: 0;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: .72rem;
+    }
+    .file-picker::file-selector-button {
+      margin-right: 7px;
+      padding: 5px 7px;
+      color: var(--ink);
+      background: #f4f7fa;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .action-card .action-button, .action-card .backup-link { width: 100%; }
+    .notice {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 32px;
+      padding: 10px 14px;
+      color: var(--muted);
+      background: #eaf0f5;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      font-size: .84rem;
+    }
+    .notice::before { width: 8px; height: 8px; flex: 0 0 8px; background: #8fa0b1; border-radius: 50%; content: ""; }
+    .notice.success { color: #176b48; background: #eaf7f0; border-color: #cce9d8; }
+    .notice.success::before { background: #2e9a68; }
+    .notice.error { color: #9a3333; background: #fff0ef; border-color: #f1d2cf; }
+    .notice.error::before { background: #c74a43; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 0 0 15px; }
+    .section-heading h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.03em; }
+    .section-heading p { margin: 6px 0 0; color: var(--muted); font-size: .87rem; }
+    .search-wrap { position: relative; width: min(370px, 100%); }
+    .search-wrap span { position: absolute; top: 50%; left: 13px; color: #75869a; transform: translateY(-50%); pointer-events: none; }
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px 10px 38px;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+    }
+    .search-input:focus, .setting-control:focus, .setting-control:focus-visible { border-color: #d9a331; box-shadow: 0 0 0 3px rgba(230,163,35,.16); }
+    .category-nav { display: flex; gap: 8px; margin: 0 0 16px; overflow-x: auto; padding: 2px 1px 5px; scrollbar-width: thin; }
+    .category-chip {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      color: #526276;
+      background: #e8edf3;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .category-chip:hover { background: #dfe7ef; }
+    .category-chip.active { color: #17263b; background: #fff; border-color: #d4dee8; box-shadow: 0 2px 6px rgba(23, 38, 59, .06); }
+    .category-chip small { color: #8997a7; font-size: .68rem; }
+    .config-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+    .config-card {
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 5px 18px rgba(23, 38, 59, .035);
+    }
+    .config-card[hidden], .setting-row[hidden] { display: none; }
+    .config-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px; border-bottom: 1px solid #e8edf2; }
+    .config-card-heading h3 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
+    .config-card-heading p { margin: 4px 0 0; color: var(--muted); font-size: .75rem; }
+    .group-count { display: inline-grid; min-width: 28px; height: 27px; padding: 0 7px; place-items: center; color: #627186; background: #f0f3f7; border-radius: 8px; font-size: .72rem; font-weight: 750; }
+    .settings-list { padding: 4px 17px 9px; }
+    .setting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, .9fr); align-items: center; gap: 13px; padding: 13px 2px; border-bottom: 1px solid #edf1f5; }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .setting-heading label { color: #24354b; font-size: .84rem; font-weight: 740; line-height: 1.3; }
+    .setting-key { color: #8694a4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .66rem; }
+    .setting-description { margin: 4px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.4; }
+    .setting-controls { display: flex; min-width: 0; align-items: center; gap: 7px; }
+    .setting-control {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: #fbfcfe;
+      border: 1px solid #d8e1ea;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    select.setting-control { cursor: pointer; }
+    input[type="checkbox"].setting-control { width: 22px; height: 22px; min-height: 22px; accent-color: #d99818; cursor: pointer; }
+    .default-button {
+      display: inline-flex;
+      min-width: 38px;
+      min-height: 36px;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      color: #64758a;
+      background: #f3f6f9;
+      border: 1px solid #dce4ed;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: .72rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .default-button:hover { color: #263b52; background: #e9eff5; }
+    .default-button:disabled, button:disabled { cursor: wait; opacity: .6; }
+    .field-status { min-height: 14px; grid-column: 2; margin-top: -8px; color: var(--success); font-size: .68rem; text-align: right; }
+    .field-status.error { color: var(--danger); }
+    .deprecated { grid-column: 2; padding: 9px 10px; color: #8b5a11; background: #fff7e6; border-radius: 8px; font-size: .75rem; }
+    .empty-state { display: none; grid-column: 1 / -1; padding: 30px; color: var(--muted); background: white; border: 1px dashed #cbd6e1; border-radius: 14px; text-align: center; }
+    .empty-state.visible { display: block; }
+    .footer-note { margin: 24px 0 0; color: #7a8999; font-size: .75rem; text-align: center; }
+
+    @media (max-width: 1120px) {
+      .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .action-card { min-height: 145px; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 620px); padding-top: 12px; }
+      .hero { min-height: 0; gap: 15px; padding: 24px 20px; border-radius: 18px; }
+      .hero-logo { flex-basis: 54px; width: 54px; height: 54px; border-radius: 15px; }
+      .hero-logo img { width: 45px; height: 45px; }
+      .hero-copy p:last-child { font-size: .85rem; }
+      .local-tag { display: none; }
+      .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+      .action-card { min-height: 140px; padding: 13px; }
+      .action-card:last-child { grid-column: 1 / -1; min-height: 120px; }
+      .section-heading { align-items: stretch; flex-direction: column; }
+      .search-wrap { width: 100%; }
+      .config-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) {
+      .hero-logo { display: none; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      .action-card { min-height: 150px; }
+      .setting-row { grid-template-columns: 1fr; gap: 8px; }
+      .field-status, .deprecated { grid-column: 1; }
+      .field-status { margin-top: -3px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
 </head>
-
 <body>
-  <img src="/logo">
-  <h1>YaSolR Configuration</h1>
-  <table border="1" cellpadding="5px">
-    <tr>
-      <td>
-        <form id="restart-form">
-          <button type="submit">Restart</button>
-        </form>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <form id="safeboot-form">
-          <button type="submit">Restart in SafeBoot mode</button>
-        </form>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <form id="backup-form" method="get" action="/api/config/backup" target="_blank">
-          <button type="submit">Backup</button>
-        </form>
-      </td>
-    </tr>
-    <tr>
-      <td>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-logo"><img src="/logo" alt="YaSolR"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Device control</p>
+        <h1>Configuration</h1>
+        <p>Manage your router, network, outputs and hardware from one place.</p>
+      </div>
+      <span class="local-tag">Local device</span>
+    </header>
+
+    <section class="actions" aria-label="Device actions">
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">↻</span>
+        <h2>Restart</h2>
+        <p>Restart YaSolR and reconnect to the device.</p>
+        <button class="action-button primary" id="restart-button" type="button">Restart device</button>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">⌁</span>
+        <h2>SafeBoot</h2>
+        <p>Restart in recovery mode for maintenance.</p>
+        <button class="action-button" id="safeboot-button" type="button">Restart in SafeBoot</button>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">↓</span>
+        <h2>Backup</h2>
+        <p>Download a copy of the current configuration.</p>
+        <a class="backup-link" href="/api/config/backup">Download backup</a>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">↑</span>
+        <h2>Restore</h2>
+        <p>Load settings from a configuration file.</p>
         <form id="restore-form">
-          <input id="restore-form-file" type="file" accept=".txt" />
-          <button type="submit">Restore</button>
+          <input class="file-picker" id="restore-form-file" type="file" accept=".txt,text/plain" aria-label="Configuration backup file">
+          <button class="action-button" type="submit">Restore backup</button>
         </form>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <form id="reset-form">
-          <button type="submit">Reset</button>
-        </form>
-      </td>
-    </tr>
-  </table>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">!</span>
+        <h2>Reset</h2>
+        <p>Reset the device configuration to its defaults.</p>
+        <button class="action-button danger" id="reset-button" type="button">Reset configuration</button>
+      </article>
+    </section>
 
-  <table id="config-table" border="1" cellpadding="5px">
-    <tr>
-      <th>Name</th>
-      <th>Value</th>
-      <th>Description</th>
-    </tr>
-  </table>
-</body>
+    <div class="notice" id="page-status" role="status" aria-live="polite">Changes are saved as you edit each setting.</div>
 
-<style>
-  table#config-table td:nth-child(2) {
-    text-align: center;
-  }
+    <section aria-labelledby="settings-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="settings-title">Device settings</h2>
+          <p id="settings-summary">Loading configuration…</p>
+        </div>
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input class="search-input" id="settings-search" type="search" placeholder="Search settings" autocomplete="off" aria-label="Search settings">
+        </label>
+      </div>
+      <nav class="category-nav" id="category-nav" aria-label="Filter settings by category"></nav>
+      <div class="config-grid" id="config-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state">No settings match your search.</div>
+    </section>
+    <p class="footer-note">Select <strong>Default</strong> on any setting to restore the value from the device configuration.</p>
+  </main>
 
-  table#config-table th:nth-child(2) {
-    text-align: center;
-  }
-</style>
-
-<script>
+  <script>
   const supportedConfig = {
     admin_pwd: ["Admin password", "password"],
     ap_mode_enable: ["Stay in AP Mode", "switch"],
@@ -191,215 +491,329 @@
     zcd_enable: ["Enable Zero-Cross Detection", "switch"],
   };
 
-  async function onInputChange(event) {
-    console.log(event);
-    const key = event.target.getAttribute("id");
-    const formData = new FormData();
-    formData.append(key, event.target.type === "checkbox" ? event.target.checked : event.target.value);
-    await fetch("/api/config", {
-      method: "POST",
-      body: formData,
-    });
+  const groups = [
+    { id: "general", title: "General & display", description: "Device identity, display and system behavior" },
+    { id: "network", title: "Network", description: "Wi-Fi and IP settings" },
+    { id: "metering", title: "Grid & meters", description: "Grid source and meter connections" },
+    { id: "mqtt", title: "MQTT & Home Assistant", description: "Broker and discovery settings" },
+    { id: "output1", title: "Output 1", description: "Dimmer, bypass, temperature and power limits" },
+    { id: "output2", title: "Output 2", description: "Dimmer, bypass, temperature and power limits" },
+    { id: "pid", title: "PID controller", description: "Control loop and response settings" },
+    { id: "hardware", title: "Pins & relays", description: "GPIO, serial, zero-cross and relay settings" },
+  ];
+
+  const saveTokens = new WeakMap();
+  let activeGroup = "all";
+  let searchTerm = "";
+
+  function groupFor(key) {
+    if (key.startsWith("o1_")) return "output1";
+    if (key.startsWith("o2_")) return "output2";
+    if (key.startsWith("pid_")) return "pid";
+    if (key.startsWith("wifi_") || key.startsWith("net_") || key === "udp_port") return "network";
+    if (key.startsWith("mqtt_") || key.startsWith("ha_disco_")) return "mqtt";
+    if (key.startsWith("grid_") || key.startsWith("shelly_lnm_") || key.startsWith("vic_mb_") || key.startsWith("fro_mb_")) return "metering";
+    if (key.startsWith("pin_") || key.startsWith("relay") || key.startsWith("zcd_")) return "hardware";
+    return "general";
   }
 
-  function addInputNumber(cell, key, value, min, max) {
-    const input = document.createElement("input");
-    input.setAttribute("id", key);
-    input.setAttribute("type", "number");
-    input.setAttribute("autocomplete", "off");
-    input.setAttribute("min", "" + min);
-    input.setAttribute("max", "" + max);
-    input.setAttribute("step", "1");
-    input.setAttribute("value", value);
-    cell.appendChild(input);
-    input.addEventListener("change", onInputChange);
+  function setNotice(message, type) {
+    const notice = document.getElementById("page-status");
+    notice.textContent = message;
+    notice.className = "notice" + (type ? " " + type : "");
   }
 
-  const typeHandlers = {
-    switch: function (cell, key, value, options) {
-      const input = document.createElement("input");
-      input.setAttribute("id", key);
-      input.setAttribute("type", "checkbox");
-      if (value === "true") {
-        input.setAttribute("checked", "checked");
+  function setFieldStatus(row, message, isError) {
+    const status = row.querySelector(".field-status");
+    status.textContent = message;
+    status.classList.toggle("error", Boolean(isError));
+  }
+
+  function makeInput(key, value, type, options, timezones) {
+    let input;
+    if (type === "switch") {
+      input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = value === "true";
+    } else if (["pin", "uint", "percent"].includes(type)) {
+      input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.max = type === "pin" ? "255" : type === "percent" ? "100" : "999999";
+      input.step = "1";
+      input.value = value;
+    } else if (type === "time") {
+      input = document.createElement("input");
+      input.type = "time";
+      input.value = value;
+    } else if (type === "select" || type === "tz") {
+      input = document.createElement("select");
+      const values = type === "tz" ? timezones : options.split(",");
+      values.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item || "(default)";
+        input.appendChild(option);
+      });
+      if (value && !values.includes(value)) {
+        const current = document.createElement("option");
+        current.value = value;
+        current.textContent = value;
+        input.appendChild(current);
       }
-      cell.appendChild(input);
-      input.addEventListener("change", onInputChange);
-    },
-    pin: function (cell, key, value, options) {
-      addInputNumber(cell, key, value, 0, 255);
-    },
-    uint: function (cell, key, value, options) {
-      addInputNumber(cell, key, value, 0, 999999);
-    },
-    percent: function (cell, key, value, options) {
-      addInputNumber(cell, key, value, 0, 100);
-    },
-    float: function (cell, key, value, options) {
-      const input = document.createElement("input");
-      input.setAttribute("id", key);
-      input.setAttribute("type", "text");
-      input.setAttribute("autocomplete", "off");
-      input.setAttribute("value", value);
-      cell.appendChild(input);
-      input.addEventListener("change", onInputChange);
-    },
-    string: function (cell, key, value, options) {
-      const input = document.createElement("input");
-      input.setAttribute("id", key);
-      input.setAttribute("type", "text");
-      input.setAttribute("autocomplete", "off");
-      input.setAttribute("value", value);
-      cell.appendChild(input);
-      input.addEventListener("change", onInputChange);
-    },
-    password: function (cell, key, value, options) {
-      const input = document.createElement("input");
-      input.setAttribute("id", key);
-      input.setAttribute("type", "password");
-      input.setAttribute("autocomplete", "off");
-      input.setAttribute("value", value);
-      cell.appendChild(input);
-      input.addEventListener("change", onInputChange);
-    },
-    time: function (cell, key, value, options) {
-      const input = document.createElement("input");
-      input.setAttribute("id", key);
-      input.setAttribute("type", "time");
-      input.setAttribute("autocomplete", "off");
-      input.setAttribute("value", value);
-      cell.appendChild(input);
-      input.addEventListener("change", onInputChange);
-    },
-    tz: function (cell, key, value, options, timezones) {
-      const select = document.createElement("select");
-      select.setAttribute("id", key);
-      timezones.forEach((t) => {
-        const option = document.createElement("option");
-        option.setAttribute("value", t);
-        option.innerHTML = t;
-        if (t === value)
-          option.setAttribute("selected", "selected");
-        select.appendChild(option);
+      input.value = value;
+    } else {
+      input = document.createElement("input");
+      input.type = type === "password" ? "password" : "text";
+      input.value = value;
+      input.autocomplete = "off";
+      if (type === "float") input.inputMode = "decimal";
+    }
+    input.id = key;
+    input.name = key;
+    input.className = "setting-control";
+    input.addEventListener("change", onInputChange);
+    return input;
+  }
+
+  async function restoreDefault(input, row) {
+    const button = row.querySelector(".default-button");
+    button.disabled = true;
+    setFieldStatus(row, "Restoring default…", false);
+    try {
+      const params = new URLSearchParams();
+      params.set(input.name, "");
+      const response = await fetch("/api/config?" + params.toString());
+      if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+      const config = await response.json();
+      if (input.type === "checkbox") input.checked = config[input.name] === "true";
+      else input.value = config[input.name] == null ? "" : config[input.name];
+      setFieldStatus(row, "Default restored", false);
+      setNotice("Default value restored for " + input.name + ".", "success");
+    } catch (error) {
+      setFieldStatus(row, "Could not restore default", true);
+      setNotice("Could not restore the default value. Check the device connection.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function onInputChange(event) {
+    const input = event.currentTarget;
+    const row = input.closest(".setting-row");
+    if (input.type !== "checkbox" && input.value === "") {
+      await restoreDefault(input, row);
+      return;
+    }
+
+    const token = {};
+    saveTokens.set(input, token);
+    setFieldStatus(row, "Saving…", false);
+    setNotice("Saving " + input.name + "…", "");
+    try {
+      const data = new FormData();
+      data.append(input.name, input.type === "checkbox" ? String(input.checked) : input.value);
+      const response = await fetch("/api/config", { method: "POST", body: data });
+      if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+      if (saveTokens.get(input) === token) {
+        setFieldStatus(row, "Saved", false);
+        setNotice("Configuration saved.", "success");
+      }
+    } catch (error) {
+      if (saveTokens.get(input) === token) {
+        setFieldStatus(row, "Save failed", true);
+        setNotice("Could not save the setting. Check the device connection.", "error");
+      }
+    }
+  }
+
+  function createSetting(key, config, timezones) {
+    const definition = supportedConfig[key];
+    const row = document.createElement("div");
+    row.className = "setting-row";
+    row.dataset.search = (key + " " + definition[0]).toLowerCase();
+
+    const copy = document.createElement("div");
+    const heading = document.createElement("div");
+    heading.className = "setting-heading";
+    const label = document.createElement("label");
+    label.htmlFor = key;
+    label.textContent = definition[0];
+    const code = document.createElement("code");
+    code.className = "setting-key";
+    code.textContent = key;
+    heading.append(label, code);
+    const description = document.createElement("p");
+    description.className = "setting-description";
+    description.textContent = "Edit this value to update the device configuration.";
+    copy.append(heading, description);
+    row.appendChild(copy);
+
+    if (config[key] === undefined) {
+      const deprecated = document.createElement("div");
+      deprecated.className = "deprecated";
+      deprecated.textContent = "Not available in this firmware";
+      row.appendChild(deprecated);
+      return row;
+    }
+
+    const controls = document.createElement("div");
+    controls.className = "setting-controls";
+    const input = makeInput(key, config[key], definition[1], definition[2] || "", timezones);
+    input.setAttribute("aria-label", definition[0]);
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "default-button";
+    reset.textContent = "Default";
+    reset.title = "Restore the default configuration value";
+    reset.setAttribute("aria-label", "Restore default for " + definition[0]);
+    reset.addEventListener("click", () => restoreDefault(input, row));
+    controls.append(input, reset);
+    row.appendChild(controls);
+    const status = document.createElement("div");
+    status.className = "field-status";
+    status.setAttribute("aria-live", "polite");
+    row.appendChild(status);
+    return row;
+  }
+
+  function renderConfig(config, timezones) {
+    const grid = document.getElementById("config-grid");
+    const nav = document.getElementById("category-nav");
+    grid.replaceChildren();
+    nav.replaceChildren();
+    const keys = Object.keys(supportedConfig);
+    const counts = Object.fromEntries(groups.map((group) => [group.id, 0]));
+    keys.forEach((key) => { counts[groupFor(key)] += 1; });
+
+    const allButton = document.createElement("button");
+    allButton.type = "button";
+    allButton.className = "category-chip active";
+    allButton.dataset.group = "all";
+    allButton.innerHTML = "All settings <small>" + keys.length + "</small>";
+    nav.appendChild(allButton);
+    groups.forEach((group) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "category-chip";
+      chip.dataset.group = group.id;
+      chip.innerHTML = group.title + " <small>" + counts[group.id] + "</small>";
+      nav.appendChild(chip);
+
+      const card = document.createElement("section");
+      card.className = "config-card";
+      card.dataset.group = group.id;
+      const cardHeading = document.createElement("header");
+      cardHeading.className = "config-card-heading";
+      const titleWrap = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = group.title;
+      const subtitle = document.createElement("p");
+      subtitle.textContent = group.description;
+      titleWrap.append(title, subtitle);
+      const count = document.createElement("span");
+      count.className = "group-count";
+      count.textContent = String(counts[group.id]);
+      cardHeading.append(titleWrap, count);
+      const list = document.createElement("div");
+      list.className = "settings-list";
+      keys.filter((key) => groupFor(key) === group.id).forEach((key) => list.appendChild(createSetting(key, config, timezones)));
+      card.append(cardHeading, list);
+      grid.appendChild(card);
+    });
+
+    nav.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-group]");
+      if (!button) return;
+      activeGroup = button.dataset.group;
+      nav.querySelectorAll("button").forEach((chip) => chip.classList.toggle("active", chip === button));
+      applyFilters();
+    });
+    document.getElementById("settings-search").addEventListener("input", (event) => {
+      searchTerm = event.target.value.trim().toLowerCase();
+      applyFilters();
+    });
+    const configured = keys.filter((key) => config[key] !== undefined).length;
+    document.getElementById("settings-summary").textContent = configured + " settings available · " + (keys.length - configured) + " from older firmware";
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const grid = document.getElementById("config-grid");
+    let visibleRows = 0;
+    grid.querySelectorAll(".config-card").forEach((card) => {
+      const groupMatch = activeGroup === "all" || card.dataset.group === activeGroup;
+      let cardRows = 0;
+      card.querySelectorAll(".setting-row").forEach((row) => {
+        const text = (row.dataset.search + " " + (row.querySelector("input, select")?.value || "")).toLowerCase();
+        const matches = groupMatch && (!searchTerm || text.includes(searchTerm));
+        row.hidden = !matches;
+        if (matches) cardRows += 1;
       });
-      cell.appendChild(select);
-      select.addEventListener("change", onInputChange);
-    },
-    select: function (cell, key, value, options) {
-      const select = document.createElement("select");
-      select.setAttribute("id", key);
-      options.split(',').map((v) => {
-        const option = document.createElement("option");
-        option.setAttribute("value", v);
-        option.innerHTML = v;
-        if (v === value)
-          option.setAttribute("selected", "selected");
-        select.appendChild(option);
-      });
-      cell.appendChild(select);
-      select.addEventListener("change", onInputChange);
-    },
-  };
+      card.hidden = cardRows === 0;
+      visibleRows += cardRows;
+    });
+    document.getElementById("empty-state").classList.toggle("visible", visibleRows === 0);
+  }
+
+  async function runSystemAction(buttonId, url, successMessage) {
+    const button = document.getElementById(buttonId);
+    button.disabled = true;
+    try {
+      const response = await fetch(url, { method: "POST" });
+      if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+      setNotice(successMessage + " The device may take a moment to reconnect.", "success");
+      window.setTimeout(() => window.location.reload(), 7000);
+    } catch (error) {
+      button.disabled = false;
+      setNotice("The device action could not be started. Check the connection.", "error");
+    }
+  }
 
   async function init() {
-    document
-      .getElementById("restore-form")
-      .addEventListener("submit", function (event) {
-        event.preventDefault();
-        const input = document.getElementById("restore-form-file");
-        if (input.files && input.files.length == 1) {
-          const formData = new FormData();
-          formData.append("file", input.files[0]);
-          fetch("/api/config/restore", {
-            method: "POST",
-            body: formData,
-          }).then((res) => {
-            setTimeout(function () {
-              window.location.reload();
-            }, 2000);
-          });
-        }
-      });
+    document.getElementById("restart-button").addEventListener("click", () => runSystemAction("restart-button", "/api/system/restart", "Restart requested."));
+    document.getElementById("safeboot-button").addEventListener("click", () => runSystemAction("safeboot-button", "/api/system/safeboot", "SafeBoot restart requested."));
+    document.getElementById("reset-button").addEventListener("click", () => runSystemAction("reset-button", "/api/system/reset", "Configuration reset requested."));
+    document.getElementById("restore-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const fileInput = document.getElementById("restore-form-file");
+      if (!fileInput.files || fileInput.files.length !== 1) {
+        setNotice("Choose a configuration backup file first.", "error");
+        return;
+      }
+      const button = event.currentTarget.querySelector("button[type=submit]");
+      button.disabled = true;
+      try {
+        const data = new FormData();
+        data.append("file", fileInput.files[0]);
+        const response = await fetch("/api/config/restore", { method: "POST", body: data });
+        if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+        setNotice("Backup restored. Reloading the configuration…", "success");
+        window.setTimeout(() => window.location.reload(), 2200);
+      } catch (error) {
+        button.disabled = false;
+        setNotice("Could not restore this backup. Check the file and device connection.", "error");
+      }
+    });
 
-    document
-      .getElementById("restart-form")
-      .addEventListener("submit", function (event) {
-        event.preventDefault();
-        fetch("/api/system/restart", { method: "POST" }).then((res) => {
-          setTimeout(function () {
-            window.location.reload();
-          }, 2000);
-        });
+    try {
+      const responses = await Promise.all([fetch("/api/config"), fetch("/timezones")]);
+      if (responses.some((response) => !response.ok)) throw new Error("Could not load configuration");
+      const values = await Promise.all(responses.map((response) => response.json()));
+      const config = values[0];
+      const timezones = values[1];
+      Object.keys(config).forEach((key) => {
+        if (supportedConfig[key] === undefined) console.warn("Unsupported config key", key);
       });
-
-      document
-      .getElementById("safeboot-form")
-      .addEventListener("submit", function (event) {
-        event.preventDefault();
-        fetch("/api/system/safeboot", { method: "POST" }).then((res) => {
-          setTimeout(function () {
-            window.location.reload();
-          }, 2000);
-        });
-      });
-
-    document
-      .getElementById("reset-form")
-      .addEventListener("submit", function (event) {
-        event.preventDefault();
-        fetch("/api/system/reset", { method: "POST" }).then((res) => {
-          setTimeout(function () {
-            window.location.reload();
-          }, 2000);
-        });
-      });
-
-    Promise.all(
-      ["/api/config", "/timezones"].map((u) =>
-        fetch(u).then((resp) => resp.json())
-      )
-    )
-      .then((json) => {
-        console.log(json);
-        const config = json[0];
-        const timezones = json[1];
-        const table = document.getElementById("config-table");
-        for (const k in config) {
-          if (supportedConfig[k] == undefined) {
-            console.error("Unsupported config key", k);
-          }
-        }
-        for (const k in supportedConfig) {
-          const row = table.insertRow(-1);
-          if (supportedConfig[k] === "TITLE") {
-            const cell = row.insertCell(0);
-            cell.innerHTML = "<strong>" + k + "</strong>";
-            cell.setAttribute("colspan", "3");
-          } else {
-            row.insertCell(0).innerHTML = k;
-            if (config[k] == undefined) {
-              row.insertCell(1).innerHTML = "<strong>DEPRECATED</strong>";
-            } else if (typeHandlers[supportedConfig[k][1]]) {
-              typeHandlers[supportedConfig[k][1]](
-                row.insertCell(1),
-                k,
-                config[k],
-                supportedConfig[k][2],
-                timezones
-              );
-            } else {
-              row.insertCell(1).innerHTML = config[k];
-            }
-            row.insertCell(2).innerHTML = supportedConfig[k][0];
-          }
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+      renderConfig(config, timezones);
+      setNotice("Configuration loaded. Changes are saved as you edit each setting.", "success");
+    } catch (error) {
+      document.getElementById("settings-summary").textContent = "Could not load configuration";
+      setNotice("Could not load settings. Check the device connection and reload this page.", "error");
+    }
   }
 
-  window.addEventListener("DOMContentLoaded", init, false);
-</script>
-
+  window.addEventListener("DOMContentLoaded", init, { once: true });
+  </script>
+</body>
 </html>
